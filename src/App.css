@@ -1,0 +1,22 @@
+.app-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--primary-color);
+  overflow: hidden;
+}
+
+.auth-layout {
+  background-color: var(--bg-color);
+  display: block;
+}
+
+.main-content-wrapper {
+  flex: 1;
+  background-color: var(--bg-color);
+  border-radius: 30px 0 0 30px;
+  padding: 32px 40px;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: -5px 0 20px rgba(0,0,0,0.05);
+}
