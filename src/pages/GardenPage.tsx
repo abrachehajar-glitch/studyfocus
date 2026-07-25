@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
-import { Sparkles, ShoppingBag, Leaf, Flower, TreePine } from 'lucide-react';
+import { Sparkles, ShoppingBag } from 'lucide-react';
 import './Pages.css';
 
-interface Plant {
-  id: string;
-  type: 'Sunflower' | 'Lavender' | 'Bonsai';
-}
+
 
 const GardenPage: React.FC = () => {
   const [xp, setXp] = useState(1250);
@@ -53,14 +50,7 @@ const GardenPage: React.FC = () => {
     alert(`Harvested successfully! Earned ${reward} XP.`);
   };
 
-  const renderPlantIcon = (type: string) => {
-    switch (type) {
-      case 'Sunflower': return <Flower size={48} color="#FFBB28" />;
-      case 'Lavender': return <Flower size={48} color="var(--primary-color)" />;
-      case 'Bonsai': return <TreePine size={48} color="var(--accent-green)" />;
-      default: return <Leaf size={48} />;
-    }
-  };
+
 
   return (
     <div className="page-container">
@@ -88,13 +78,21 @@ const GardenPage: React.FC = () => {
                 );
               }
               const plant = plants.find(p => p.position === index);
+              const renderPlant = (type: 'Sunflower' | 'Lavender' | 'Bonsai') => {
+                switch (type) {
+                  case 'Sunflower':
+                    return <div className="pixel-plant sunflower" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', animation: 'pulse 2s infinite ease-in-out' }}>🌻</div>;
+                  case 'Lavender':
+                    return <div className="pixel-plant lavender" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', animation: 'pulse 2s infinite ease-in-out' }}>🪻</div>;
+                  case 'Bonsai':
+                    return <div className="pixel-plant bonsai" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', animation: 'pulse 2s infinite ease-in-out' }}>🪴</div>;
+                  default:
+                    return <div className="pixel-plant">🌱</div>;
+                }
+              };
               return (
                 <div key={index} className="grid-cell">
-                  {plant && (
-                    <div className="pixel-plant">
-                      <img src="/assets/flower_tile.png" alt="flower" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                    </div>
-                  )}
+                  {plant && renderPlant(plant.type)}
                 </div>
               );
             })}

@@ -11,6 +11,27 @@ const Dashboard: React.FC = () => {
     { id: 3, text: 'Update portfolio', completed: false }
   ]);
 
+  const [focusAreas] = useState([
+    {
+      id: 'ai',
+      title: 'Artificial Intelligence',
+      description: 'Complete the neural networks module.',
+      category: 'Course',
+      variant: 'pink' as const,
+      icon: <BrainCircuit size={40} />
+    },
+    {
+      id: 'se',
+      title: 'Software Engineering',
+      description: 'Review design patterns and architecture.',
+      category: 'Course',
+      variant: 'purple' as const,
+      icon: <CodeSquare size={40} />
+    }
+  ]);
+
+  const [searchQuery, setSearchQuery] = useState('');
+
   const toggleTask = (id: number) => {
     setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
   };
@@ -22,6 +43,16 @@ const Dashboard: React.FC = () => {
     return 'Good evening';
   };
 
+  // Filter focus cards and tasks by search query
+  const filteredFocusAreas = focusAreas.filter(area =>
+    area.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    area.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredTasks = tasks.filter(task =>
+    task.text.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
@@ -32,7 +63,12 @@ const Dashboard: React.FC = () => {
         <div className="header-actions">
           <div className="search-bar">
             <Search size={18} />
-            <input type="text" placeholder="Search tasks or modules..." />
+            <input 
+              type="text" 
+              placeholder="Search tasks or modules..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
           </div>
           <button className="notification-btn">
             <Bell size={20} />
@@ -71,21 +107,22 @@ const Dashboard: React.FC = () => {
             <h2>My Focus Areas</h2>
             <Link to="/garden" className="view-all">View all</Link>
           </div>
+          
           <div className="focus-cards-list">
-            <FocusCard 
-              title="Artificial Intelligence" 
-              description="Complete the neural networks module."
-              category="Course"
-              variant="pink"
-              icon={<BrainCircuit size={40} />}
-            />
-            <FocusCard 
-              title="Software Engineering" 
-              description="Review design patterns and architecture."
-              category="Course"
-              variant="purple"
-              icon={<CodeSquare size={40} />}
-            />
+            {filteredFocusAreas.length > 0 ? (
+              filteredFocusAreas.map(area => (
+                <FocusCard 
+                  key={area.id}
+                  title={area.title} 
+                  description={area.description}
+                  category={area.category}
+                  variant={area.variant}
+                  icon={area.icon}
+                />
+              ))
+            ) : (
+              <p className="no-results">No focus areas match your search.</p>
+            )}
           </div>
         </div>
 
@@ -98,18 +135,22 @@ const Dashboard: React.FC = () => {
               </h3>
             </div>
             <div className="task-list-mini">
-              {tasks.map((task) => (
-                <div key={task.id} className="task-item-mini" style={{ opacity: task.completed ? 0.6 : 1, transition: 'opacity 0.2s' }}>
-                  <input 
-                    type="checkbox" 
-                    checked={task.completed} 
-                    onChange={() => toggleTask(task.id)} 
-                  />
-                  <span className="task-text" style={{ textDecoration: task.completed ? 'line-through' : 'none', transition: 'all 0.2s' }}>
-                    {task.text}
-                  </span>
-                </div>
-              ))}
+              {filteredTasks.length > 0 ? (
+                filteredTasks.map((task) => (
+                  <div key={task.id} className="task-item-mini" style={{ opacity: task.completed ? 0.6 : 1, transition: 'opacity 0.2s' }}>
+                    <input 
+                      type="checkbox" 
+                      checked={task.completed} 
+                      onChange={() => toggleTask(task.id)} 
+                    />
+                    <span className="task-text" style={{ textDecoration: task.completed ? 'line-through' : 'none', transition: 'all 0.2s' }}>
+                      {task.text}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="no-results">No tasks match your search.</p>
+              )}
             </div>
             <Link to="/tasks" className="widget-footer">Manage Tasks</Link>
           </div>

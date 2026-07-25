@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { UserPlus, MessageSquare, ArrowLeft, Send, X, Users, Circle } from 'lucide-react';
+import { UserPlus, MessageSquare, ArrowLeft, Send, X, Users, Circle, Plus } from 'lucide-react';
 import './Pages.css';
 import './TeamPage.css';
 
@@ -55,7 +55,26 @@ const TeamPage: React.FC = () => {
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteSent, setInviteSent] = useState(false);
+  const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
+  const [newRoomName, setNewRoomName] = useState('');
+  const [newRoomStatus, setNewRoomStatus] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const handleCreateRoom = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newRoomName.trim()) return;
+    const newRoom: Room = {
+      id: newRoomName.toLowerCase().replace(/\s+/g, '-'),
+      name: newRoomName,
+      members: 1,
+      status: newRoomStatus.trim() || 'Active study session',
+      messages: []
+    };
+    setRooms([...rooms, newRoom]);
+    setNewRoomName('');
+    setNewRoomStatus('');
+    setIsCreateRoomOpen(false);
+  };
 
   const activeRoom = rooms.find(r => r.id === activeRoomId) || null;
 
@@ -106,9 +125,14 @@ const TeamPage: React.FC = () => {
         </h1>
         <div className="page-actions">
           {!activeRoom && (
-            <button className="btn-primary" onClick={() => setIsInviteOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <UserPlus size={16} /> Invite Member
-            </button>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button className="btn-primary" onClick={() => setIsInviteOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <UserPlus size={16} /> Invite Member
+              </button>
+              <button className="btn-primary" onClick={() => setIsCreateRoomOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--primary-dark)' }}>
+                <Plus size={16} /> Ajouter Room
+              </button>
+            </div>
           )}
           {activeRoom && (
             <div className="room-member-count">
@@ -225,6 +249,42 @@ const TeamPage: React.FC = () => {
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Create Room Modal */}
+      {isCreateRoomOpen && (
+        <div className="modal-overlay" onClick={() => setIsCreateRoomOpen(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Ajouter Room</h2>
+              <button className="close-btn" onClick={() => setIsCreateRoomOpen(false)}><X size={20} /></button>
+            </div>
+            <form onSubmit={handleCreateRoom} className="modal-form">
+              <div className="form-group">
+                <label>Room Name</label>
+                <input
+                  required
+                  type="text"
+                  value={newRoomName}
+                  onChange={e => setNewRoomName(e.target.value)}
+                  placeholder="e.g. Mathematics Prep"
+                />
+              </div>
+              <div className="form-group">
+                <label>Status / Activity</label>
+                <input
+                  type="text"
+                  value={newRoomStatus}
+                  onChange={e => setNewRoomStatus(e.target.value)}
+                  placeholder="e.g. Solving assignments"
+                />
+              </div>
+              <button type="submit" className="btn-primary" style={{ marginTop: '10px' }}>
+                Create Room
+              </button>
+            </form>
           </div>
         </div>
       )}

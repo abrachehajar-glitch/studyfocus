@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, AreaChart, Area } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import './Pages.css';
 
 const dailyData = [
@@ -71,7 +71,7 @@ const AnalyticsPage: React.FC = () => {
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {completionData.map((entry, index) => (
+                  {completionData.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                   ))}
                 </Pie>
@@ -95,7 +95,7 @@ const AnalyticsPage: React.FC = () => {
                   outerRadius={80}
                   dataKey="value"
                 >
-                  {focusData.map((entry, index) => (
+                  {focusData.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>

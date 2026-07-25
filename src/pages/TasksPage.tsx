@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { Plus, X, ArrowRight, ArrowLeft } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, X, ArrowRight, ArrowLeft, Trash2 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import api from '../services/api';
 import './Pages.css';
 
 type TaskStatus = 'To Do' | 'In Progress' | 'Done';
@@ -21,35 +23,128 @@ const initialTasks: Task[] = [
 ];
 
 const TasksPage: React.FC = () => {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const { user } = useAuth();
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   
   // New Task Form State
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newPriority, setNewPriority] = useState<TaskPriority>('Medium');
 
-  const handleAddTask = (e: React.FormEvent) => {
+  // Load tasks on mount or when auth state changes
+  useEffect(() => {
+    const loadTasks = async () => {
+      setLoading(true);
+      if (user) {
+        try {
+          const response = await api.get('/tasks');
+          // Map backend task structure to frontend task model
+          const mappedTasks = response.data.map((t: any) => ({
+            id: String(t.id),
+            title: t.title,
+            description: t.description || '',
+            priority: t.priority as TaskPriority,
+            status: t.status as TaskStatus
+          }));
+          setTasks(mappedTasks);
+        } catch (error) {
+          console.error("Failed to fetch tasks from backend:", error);
+        }
+      } else {
+        // Load from local storage for guest
+        const localTasks = localStorage.getItem('focusflow_tasks');
+        if (localTasks) {
+          setTasks(JSON.parse(localTasks));
+        } else {
+          setTasks(initialTasks);
+          localStorage.setItem('focusflow_tasks', JSON.stringify(initialTasks));
+        }
+      }
+      setLoading(false);
+    };
+
+    loadTasks();
+  }, [user]);
+
+  // Helper to persist guest tasks
+  const saveGuestTasks = (updatedTasks: Task[]) => {
+    setTasks(updatedTasks);
+    localStorage.setItem('focusflow_tasks', JSON.stringify(updatedTasks));
+  };
+
+  const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
-    const newTask: Task = {
-      id: Date.now().toString(),
-      title: newTitle,
-      description: newDesc,
-      priority: newPriority,
-      status: 'To Do'
-    };
+    if (user) {
+      try {
+        const response = await api.post('/tasks', {
+          title: newTitle,
+          description: newDesc,
+          priority: newPriority,
+          status: 'To Do'
+        });
+        const createdTask: Task = {
+          id: String(response.data.id),
+          title: response.data.title,
+          description: response.data.description || '',
+          priority: response.data.priority as TaskPriority,
+          status: response.data.status as TaskStatus
+        };
+        setTasks(prev => [...prev, createdTask]);
+      } catch (error) {
+        console.error("Failed to create task on backend:", error);
+      }
+    } else {
+      const newTask: Task = {
+        id: Date.now().toString(),
+        title: newTitle,
+        description: newDesc,
+        priority: newPriority,
+        status: 'To Do'
+      };
+      saveGuestTasks([...tasks, newTask]);
+    }
 
-    setTasks([...tasks, newTask]);
     setIsModalOpen(false);
     setNewTitle('');
     setNewDesc('');
     setNewPriority('Medium');
   };
 
-  const moveTask = (id: string, newStatus: TaskStatus) => {
-    setTasks(tasks.map(t => t.id === id ? { ...t, status: newStatus } : t));
+  const moveTask = async (id: string, newStatus: TaskStatus) => {
+    if (user) {
+      try {
+        const response = await api.put(`/tasks/${id}`, {
+          status: newStatus
+        });
+        setTasks(prev => prev.map(t => t.id === id ? { 
+          ...t, 
+          status: response.data.status as TaskStatus 
+        } : t));
+      } catch (error) {
+        console.error("Failed to update task on backend:", error);
+      }
+    } else {
+      const updated = tasks.map(t => t.id === id ? { ...t, status: newStatus } : t);
+      saveGuestTasks(updated);
+    }
+  };
+
+  const deleteTask = async (id: string) => {
+    if (user) {
+      try {
+        await api.delete(`/tasks/${id}`);
+        setTasks(prev => prev.filter(t => t.id !== id));
+      } catch (error) {
+        console.error("Failed to delete task on backend:", error);
+      }
+    } else {
+      const updated = tasks.filter(t => t.id !== id);
+      saveGuestTasks(updated);
+    }
   };
 
   const renderTasks = (status: TaskStatus) => {
@@ -67,12 +162,22 @@ const TasksPage: React.FC = () => {
               <h4>{task.title}</h4>
               <p>{task.description}</p>
               
-              <div className="task-actions" style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+              <div className="task-actions" style={{ display: 'flex', gap: '8px', marginTop: '10px', alignItems: 'center' }}>
                 {status !== 'To Do' && (
                   <button onClick={() => moveTask(task.id, status === 'Done' ? 'In Progress' : 'To Do')} className="task-action-btn">
                     <ArrowLeft size={14} />
                   </button>
                 )}
+                
+                <button 
+                  onClick={() => deleteTask(task.id)} 
+                  className="task-action-btn delete" 
+                  style={{ color: '#dc2626', backgroundColor: '#fee2e2', border: '1px solid #fca5a5', padding: '4px', borderRadius: '4px', cursor: 'pointer' }}
+                  title="Delete Task"
+                >
+                  <Trash2 size={14} />
+                </button>
+
                 {status !== 'Done' && (
                   <button onClick={() => moveTask(task.id, status === 'To Do' ? 'In Progress' : 'Done')} className="task-action-btn" style={{ marginLeft: 'auto' }}>
                     <ArrowRight size={14} />
@@ -97,11 +202,15 @@ const TasksPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="kanban-board">
-        {renderTasks('To Do')}
-        {renderTasks('In Progress')}
-        {renderTasks('Done')}
-      </div>
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-light)' }}>Loading tasks...</div>
+      ) : (
+        <div className="kanban-board">
+          {renderTasks('To Do')}
+          {renderTasks('In Progress')}
+          {renderTasks('Done')}
+        </div>
+      )}
 
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>

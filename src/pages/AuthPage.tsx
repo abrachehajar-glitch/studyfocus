@@ -5,20 +5,28 @@ import './AuthPage.css';
 
 const AuthPage: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login, continueAsGuest } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  const { login, register, continueAsGuest } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate login/register
-    login({
-      id: '1',
-      name: 'Test User',
-      email: email,
-    }, 'fake-jwt-token');
-    navigate('/');
+    setError(null);
+    try {
+      if (isLogin) {
+        await login(email, password);
+      } else {
+        await register(name, email, password);
+      }
+      navigate('/');
+    } catch (err: any) {
+      console.error(err);
+      const errMsg = err.response?.data?.message || err.response?.data?.error || "Authentication failed. Please check your credentials.";
+      setError(errMsg);
+    }
   };
 
   const handleGuest = () => {
@@ -36,11 +44,32 @@ const AuthPage: React.FC = () => {
             : 'Join FocusFlow to save your achievements.'}
         </p>
 
+        {error && (
+          <div style={{
+            padding: '10px 14px',
+            backgroundColor: '#fee2e2',
+            color: '#991b1b',
+            borderRadius: '8px',
+            border: '1px solid #fca5a5',
+            fontSize: '0.85rem',
+            marginBottom: '16px',
+            textAlign: 'left'
+          }}>
+            ⚠️ {error}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="auth-form">
           {!isLogin && (
             <div className="form-group">
               <label>Name</label>
-              <input type="text" placeholder="Your name" required />
+              <input 
+                type="text" 
+                placeholder="Your name" 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required 
+              />
             </div>
           )}
           <div className="form-group">

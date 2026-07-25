@@ -3,9 +3,9 @@ import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Music } from 'luc
 import './MusicPlayer.css';
 
 const tracks = [
-  { id: 1, title: 'Deep Focus Ambient', artist: 'FocusFlow', url: 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3' },
-  { id: 2, title: 'Lofi Study Beats', artist: 'FocusFlow', url: 'https://cdn.pixabay.com/audio/2022/04/27/audio_307fb8801d.mp3' },
-  { id: 3, title: 'Binaural Alpha Waves', artist: 'FocusFlow', url: 'https://cdn.pixabay.com/audio/2021/08/09/audio_dc39bde80a.mp3' }
+  { id: 1, title: 'Deep Focus Ambient', artist: 'FocusFlow', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+  { id: 2, title: 'Lofi Study Beats', artist: 'FocusFlow', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+  { id: 3, title: 'Binaural Alpha Waves', artist: 'FocusFlow', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
 ];
 
 const MusicPlayer: React.FC = () => {
